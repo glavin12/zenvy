@@ -20,7 +20,7 @@ Zenv helps students and early-career job seekers find startups worth contacting 
 
 | Layer | Choice |
 | --- | --- |
-| Website | Next.js App Router and TypeScript, with Google sign-in through Supabase Auth |
+| Website | Next.js App Router and TypeScript, with email and password through Supabase Auth |
 | API and persistence | Rust, Axum, SQLx, and Supabase Postgres |
 | AI and workflow execution | Python LangGraph worker and Kimi K3.1 Pro via Amazon Bedrock |
 | Discovery | Shared Postgres catalog first, LangSearch for live discovery, Tavily Basic for remaining gaps, and Jina Reader for page extraction when needed |
@@ -28,4 +28,4 @@ Zenv helps students and early-career job seekers find startups worth contacting 
 
 Start with the [implementation plan](docs/implementation-plan.md) for the application build.
 
-`services/api` contains the Rust project scaffold. See the [confirmed search decisions](docs/implementation-plan.md#confirmed-search-decisions).
+The [web auth setup guide](apps/web/README.md) covers email sign-in and password recovery. The [Rust API setup guide](services/api/README.md) covers Supabase credentials, migrations, the seeded catalog, and the pilot smoke test.

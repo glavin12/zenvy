@@ -5,12 +5,12 @@ The first deployment is private for the developer, then allowlisted friends. Kee
 | Service | Deployment responsibility | Server-side configuration |
 | --- | --- | --- |
 | Next.js | Browser app and same-origin API forwarding or API base URL | Supabase Auth URL and public client key, Rust API address, public site URL |
-| Rust API | HTTP endpoints, provider adapters, Postgres access, and durable job queue | Runtime database URL, Google sign-in verification settings, server-side provider credentials and budgets, and internal service credentials. Configure GitHub App, Hunter, and feed credentials when enabling their features. |
+| Rust API | HTTP endpoints, provider adapters, Postgres access, and durable job queue | Runtime database URL, Supabase Auth verification settings, server-side provider credentials and budgets, and internal service credentials. Configure GitHub App, Hunter, and feed credentials when enabling their features. |
 | LangGraph worker | Poll job queue and invoke Kimi | Rust internal API address, worker credential, AWS region and role or short-lived credentials, Bedrock inference profile, model and prompt versions |
 | Scheduler | One daily enqueue call over a trusted connection | Private Rust enqueue endpoint, scheduler credential, schedule and timezone |
 | Supabase | Managed Postgres and optional Auth | Separate runtime and migration roles. For an IPv4-only API host use the session pooler with TLS. Apply migrations from a trusted context. |
 
-Use Google sign-in through Supabase Auth for the developer and the friends pilot. Request identity scopes only. Rust verifies the authenticated identity, checks the pilot allowlist, and authorizes private requests. Gmail remains a manual handoff. [Supabase Google sign-in](https://supabase.com/docs/guides/auth/social-login/auth-google)
+Use email and password through Supabase Auth for the developer and the friends pilot. Rust verifies the session and checks the confirmed email against the pilot allowlist. Supabase sends password reset email, and Gmail remains a manual handoff for outreach. [Zenv web auth setup](../apps/web/README.md) · [Supabase password-based auth](https://supabase.com/docs/guides/auth/passwords)
 
 ## GitHub App configuration for later private-repo support
 

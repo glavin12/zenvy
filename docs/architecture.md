@@ -18,7 +18,7 @@ flowchart TD
 | --- | --- |
 | Next.js | Sign-in experience, résumé upload, GitHub picker, profile review, results and evidence, email editor, and manual tracking. Calls the Rust API as the signed-in user. |
 | Axum and SQLx | Candidate authorization, file metadata and text preparation, public-source adapters, evidence validation, ranking and eligibility rules, quota reservations, job leasing, persistence, and outreach state. |
-| Supabase Postgres | Shared verified catalog, private profiles and outreach, full-text index, and durable jobs. Supabase Auth provides Google sign-in. Rust verifies identity and checks the pilot allowlist. |
+| Supabase Postgres | Shared verified catalog, private profiles and outreach, full-text index, and durable jobs. Supabase Auth provides email and password sign-in and password recovery. Rust verifies identity and checks the pilot allowlist. |
 | Python LangGraph | Claims jobs from Rust and runs specialist subgraphs behind one candidate-facing workflow. Calls the bounded Rust capabilities and Bedrock nodes, and submits typed results. Holds the Bedrock invocation credentials. |
 | Scheduler | Later, calls an authenticated Rust enqueue endpoint once per day. |
 

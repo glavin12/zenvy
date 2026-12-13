@@ -2,7 +2,7 @@
 
 The Rust API exposes versioned JSON endpoints to Next.js and a separate set of internal endpoints to the worker and scheduler. Route names below are the implementation contract. Use UTC timestamps, opaque IDs, and a stable error shape across clients.
 
-The initial flow uses Google sign-in and manually confirmed work evidence. The private GitHub endpoints, scheduled imports, and automated job rechecks are later capabilities.
+The initial flow uses email and password sign-in and manually confirmed work evidence. The private GitHub endpoints, scheduled imports, and automated job rechecks are later capabilities.
 
 ## Browser endpoints
 
@@ -56,3 +56,25 @@ Use service credentials distinct from user sessions. Restrict the scheduler to e
 | Transient backend failure | Mark retryable work with the retry time and give the browser a short user-safe message. Provider error bodies stay in restricted logs after redaction. |
 
 A job can be queued, running, succeeded, succeeded with fallback, failed, or superseded. A private evidence preview can finish preparation and leave the **source revision** awaiting approval. The model job starts only after that approval. User-visible eligibility and outreach states are separate from job states. See [the architecture](architecture.md#background-jobs) for lease and budget behavior.
+
+## Implemented pilot
+
+All `/v1` routes verify a Supabase access token and check the confirmed email against the pilot allowlist. Success responses use JSON. Errors use `{"error":{"code":"…","message":"…","details":null}}`, with an object in `details` for field and revision errors. Creation, lookup refresh, draft generation, and manual events require an `Idempotency-Key` header. Keys are scoped to the candidate and operation.
+
+| Route | Pilot request fields and response |
+| --- | --- |
+| `GET /v1/profile` | Returns the profile revision and current confirmed version. An account with no version starts at revision 0. |
+| `POST /v1/profile/versions` | Send `expected_revision` and `claims`. Each added claim has `claim_type` (`project`, `skill`, or `task`), `statement`, `tags`, and `ownership`. Include the current claim `id` to edit it or list the ID in `removals`. Optional `preferences` is an object of keys to `{value, required}` and uses `expected_preference_revision`. Returns the new version and revision. |
+| `GET /v1/preferences` | Returns saved preferences with revision, scope, and confirmation provenance. |
+| `PUT /v1/preferences/{key}`, `DELETE /v1/preferences/{key}` | Use `expected_revision` from the preferences response. PUT also takes `value` and optional `required`. The pilot keys are `target_functions` and `sectors` (tag arrays) and `exploratory_outreach` (boolean). |
+| `POST /v1/match-runs` | Send `profile_version_id` with optional `current_run_preferences` and `additional_discovery`. The latter reports live discovery as unavailable in the pilot. Returns `job_id` and `match_run_id`. |
+| `GET /v1/match-runs/{id}`, `GET /v1/jobs/{id}` | Read the owned run or job. In the seeded pilot the run lists up to five companies in `cold_outreach`, and `open_roles` is empty. |
+| `GET /v1/evidence/{id}` | Read an owned work claim or a source linked to an owned result. |
+| `POST /v1/matches/{id}/contacts` | Send `{}` or an `intent` of `work_inquiries`, `general_inquiries`, or `applications`. Returns a catalog route or `no_public_contact_found`. |
+| `POST /v1/outreach` | Send `match_id`, the match’s company and work `evidence_ids`, and `recipient` as `{"type":"work_email","address":"…"}` or `{"type":"public_contact","contact_id":"…"}`. Returns the editable draft and revision. |
+| `PATCH /v1/outreach/{id}/draft` | Send `expected_revision`, `subject`, and `body`. |
+| `POST /v1/outreach/{id}/events` | Send `expected_revision` and `kind` (`sent`, `replied`, `closed`, or `rescheduled`). `occurred_at` defaults to now. Send `due_at` to reschedule or override the seven-day default on a sent event. |
+| `GET /v1/outreach` | Supports `status`, `due`, `limit`, and the previous page’s `next_cursor` as `cursor`. |
+| `POST /v1/profile/deletion` | Send `{"confirm":true}`. Deletes application profile data and returns a job receipt. A minimal account tombstone suppresses reprovisioning the profile. Supabase Auth account administration is separate. |
+
+The remaining onboarding, private GitHub, worker, and scheduler routes in this document describe later milestones.
