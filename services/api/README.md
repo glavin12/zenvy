@@ -55,3 +55,19 @@ The end-to-end smoke test expects a disposable Postgres database with the schema
 ```sh
 PILOT_TEST_DATABASE_URL="$DATABASE_URL" cargo test --locked pilot_flow -- --ignored
 ```
+
+#### Repeatable pilot suite
+
+Run these from `services/api` with Python 3, Docker, and Cargo. The runner creates a disposable PostgreSQL 17 container, applies the migrations and catalog seed, tests through the `zenv_api` role, and removes the container when it exits. Test profiles, provider usage, and drafts stay in the disposable database.
+
+```sh
+python3 tests/run_pilot.py
+python3 tests/run_pilot.py --live-search
+python3 tests/run_pilot.py --github
+python3 tests/run_pilot.py --real-login --live-search
+```
+
+- The default run exercises the seeded flow with a local Auth stand-in, including owner scoping, revisions, idempotency, contact lookup, editable drafts, role eligibility, application notes, and simulated worker and scheduler jobs. It verifies zero search requests when the catalog has five usable cards or the user opts out. It also checks that seeded results remain available when both search budgets are exhausted.
+- `--real-login` uses `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from `services/api/.env` or the current environment. Use an existing confirmed test account. The runner prompts locally with a hidden password input. A noninteractive run can supply `PILOT_TEST_EMAIL` and `PILOT_TEST_PASSWORD` in its environment. The session is validated by Rust when reading the profile before testing matches, contact lookup, and the editable draft.
+- `--live-search` uses `LANGSEARCH_API_KEY` and `TAVILY_API_KEY` from the same configuration. The runner sets test-specific budgets of one request per provider and checks the per-run usage records. It exercises LangSearch first, then Tavily when LangSearch's test budget is unavailable. A provider can pass with zero new companies if it returns a successful search response. Jina Reader can run if an eligible page needs it. Its optional `JINA_READER_KEY` enables authenticated access, and Reader availability is outside the required assertions.
+- `--github` uses the GitHub App settings from `.env` or the current environment. It checks the signed-in connection request, exact redirect URI, secure state cookie, callback without authorization, and GitHub's response to the authorization request. Completing authorization and listing the installed repositories requires browser consent on the configured HTTPS origin.

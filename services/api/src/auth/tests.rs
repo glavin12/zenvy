@@ -10,6 +10,8 @@ use crate::{AppState, router};
 
 use super::Auth;
 
+mod live;
+
 async fn serve(router: Router) -> String {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
